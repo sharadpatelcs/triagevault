@@ -1,7 +1,8 @@
-import type { Finding, Scan, ParsedFinding } from './types'
+import type { Finding, Scan, ParsedFinding, Snapshot, Severity } from './types'
+import { SEVERITY_ORDER, SETTLED_STATUSES } from './types'
 
 const DB_NAME = 'triagevault'
-const DB_VERSION = 1
+const DB_VERSION = 2
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function openDb(): Promise<IDBDatabase> {
@@ -10,8 +11,11 @@ function openDb(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, DB_VERSION)
     req.onupgradeneeded = () => {
       const db = req.result
-      if (!db.objectStoreNames.contains('findings')) db.createObjectStore('findings', { keyPath: 'id' })
-      if (!db.objectStoreNames.contains('scans')) db.createObjectStore('scans', { keyPath: 'id' })
+      for (const store of ['findings', 'scans', 'snapshots', 'settings']) {
+        if (!db.objectStoreNames.contains(store)) {
+          db.createObjectStore(store, { keyPath: store === 'snapshots' ? 'date' : store === 'settings' ? 'key' : 'id' })
+        }
+      }
     }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
@@ -37,8 +41,7 @@ export async function getAllFindings(): Promise<Finding[]> {
 }
 
 function severityRank(f: Finding): number {
-  const order = ['critical', 'high', 'medium', 'low', 'info']
-  return 4 - order.indexOf(f.severity)
+  return 4 - SEVERITY_ORDER.indexOf(f.severity)
 }
 
 async function putAll<T>(store: string, rows: T[]): Promise<void> {
@@ -65,12 +68,27 @@ export async function getAllScans(): Promise<Scan[]> {
   return rows.sort((a, b) => b.importedAt.localeCompare(a.importedAt))
 }
 
+export async function getSnapshots(): Promise<Snapshot[]> {
+  const rows = await tx<Snapshot[]>('snapshots', 'readonly', (s) => s.getAll() as IDBRequest<Snapshot[]>)
+  return rows.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export async function getSetting<T>(key: string): Promise<T | undefined> {
+  const row = await tx<{ key: string; value: T } | undefined>('settings', 'readonly', (s) => s.get(key))
+  return row?.value
+}
+
+export async function setSetting<T>(key: string, value: T): Promise<void> {
+  return putAll('settings', [{ key, value }])
+}
+
 export async function clearAll(): Promise<void> {
   const db = await openDb()
   await new Promise<void>((resolve, reject) => {
-    const t = db.transaction(['findings', 'scans'], 'readwrite')
+    const t = db.transaction(['findings', 'scans', 'snapshots'], 'readwrite')
     t.objectStore('findings').clear()
     t.objectStore('scans').clear()
+    t.objectStore('snapshots').clear()
     t.oncomplete = () => resolve()
     t.onerror = () => reject(t.error)
   })
@@ -84,9 +102,18 @@ export function fingerprint(p: ParsedFinding): string {
   return h.toString(16).padStart(8, '0')
 }
 
+function countOpenBySeverity(findings: Finding[]): Record<Severity, number> {
+  const counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 } as Record<Severity, number>
+  for (const f of findings) {
+    if (!SETTLED_STATUSES.includes(f.status)) counts[f.severity]++
+  }
+  return counts
+}
+
 /**
  * Import a parsed scan: new fingerprints are inserted as `new`, existing ones
- * get `lastSeen` bumped (dedup). Returns the merged finding list + counts.
+ * get `lastSeen` bumped (dedup, workflow state preserved). Every import also
+ * writes a trend snapshot of open findings by severity.
  */
 export async function importScan(
   parsed: ParsedFinding[],
@@ -134,7 +161,17 @@ export async function importScan(
     updatedFindings: updatedCount,
   }
 
-  await saveFindings(Array.from(byId.values()))
+  const merged = Array.from(byId.values())
+  await saveFindings(merged)
   await saveScan(scan)
+
+  const counts = countOpenBySeverity(merged)
+  const snapshot: Snapshot = {
+    date: now,
+    counts,
+    total: Object.values(counts).reduce((a, b) => a + b, 0),
+  }
+  await putAll('snapshots', [snapshot])
+
   return { scan }
 }

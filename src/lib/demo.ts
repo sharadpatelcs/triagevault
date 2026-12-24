@@ -1,4 +1,5 @@
-import type { ParsedFinding } from './types'
+import type { ParsedFinding, Snapshot, Severity } from './types'
+import { SEVERITY_ORDER } from './types'
 
 /** Realistic-looking demo dataset (homelab-style assets) for exploring the workflow. */
 export function demoFindings(): ParsedFinding[] {
@@ -51,4 +52,28 @@ export function demoFindings(): ParsedFinding[] {
       'Port 2375 responds — unencrypted Docker API. Bind to localhost or enable TLS.',
       { port: 2375, service: 'docker' }),
   ]
+}
+
+/**
+ * Seed 8 weeks of synthetic trend history ending at the CURRENT open counts,
+ * so the trend chart has a story the moment demo data loads.
+ */
+export function seedDemoTrend(currentOpen: Record<Severity, number>): Snapshot[] {
+  const snapshots: Snapshot[] = []
+  const now = Date.now()
+  // back-fill: vulnerability debt slowly accumulating up to today's real counts
+  for (let weeksAgo = 7; weeksAgo >= 1; weeksAgo--) {
+    const factor = 1 - weeksAgo * 0.06 // ~6% fewer each week going back
+    const counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 } as Record<Severity, number>
+    for (const s of SEVERITY_ORDER) {
+      counts[s] = Math.max(0, Math.round(currentOpen[s] * factor))
+    }
+    snapshots.push({
+      date: new Date(now - weeksAgo * 7 * 86_400_000).toISOString(),
+      counts,
+      total: SEVERITY_ORDER.reduce((sum, s) => sum + counts[s], 0),
+    })
+  }
+  snapshots.push({ date: new Date(now).toISOString(), counts: { ...currentOpen }, total: SEVERITY_ORDER.reduce((sum, s) => sum + currentOpen[s], 0) })
+  return snapshots
 }

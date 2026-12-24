@@ -1,0 +1,46 @@
+name: Update KEV snapshot
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kev-update
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o /tmp/kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+          python3 - <<'EOF'
+          import json, datetime
+          with open('/tmp/kev.json') as f:
+              kev = json.load(f)
+          out = {
+              'fetched': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              'source': kev.get('dateReleased', ''),
+              'vulns': [
+                  {'cve': v['cveID'], 'added': v['dateAdded']}
+                  for v in kev.get('vulnerabilities', [])
+              ],
+          }
+          with open('public/kev.json', 'w') as f:
+              json.dump(out, f, separators=(',', ':'))
+          print(f"KEV snapshot: {len(out['vulns'])} CVEs")
+          EOF
+      - run: |
+          if git diff --quiet public/kev.json; then
+            echo "No KEV changes"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/kev.json
+            git commit -m "chore: refresh KEV snapshot"
+            git push
+          fi

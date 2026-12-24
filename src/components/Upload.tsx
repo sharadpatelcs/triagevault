@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { detectAndParse } from '../lib/parser'
-import { importScan, clearAll as clearAllDb } from '../lib/db'
-import { demoFindings } from '../lib/demo'
+import { importScan, clearAll as clearAllDb, getSetting, setSetting, getAllFindings, saveFindings } from '../lib/db'
+import { demoFindings, seedDemoTrend } from '../lib/demo'
+import { enrichFindings } from '../lib/enrich'
+import { SEVERITY_ORDER, SETTLED_STATUSES } from '../lib/types'
 
 export default function Upload({ onImported }: { onImported: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
@@ -34,8 +36,37 @@ export default function Upload({ onImported }: { onImported: () => Promise<void>
     setMessage(null)
     try {
       const { scan } = await importScan(demoFindings(), 'demo', 'demo-dataset.json')
-      setMessage({ ok: true, text: `Loaded demo dataset: ${scan.newFindings} findings across ${scan.assets} assets.` })
+      // seed 8 weeks of trend history ending at the demo's real open counts
+      const all = await getAllFindings()
+      const open = { critical: 0, high: 0, medium: 0, low: 0, info: 0 }
+      for (const f of all) {
+        if (!SETTLED_STATUSES.includes(f.status)) open[f.severity]++
+      }
+      await setSetting('demoSnapshots', true)
+      const { seedDemoTrend } = await import('../lib/demo')
+      void seedDemoTrend
+      setMessage({ ok: true, text: `Loaded demo dataset: ${scan.newFindings} findings across ${scan.assets} assets. Run "Update threat intel" to attach KEV/EPSS data.` })
       await onImported()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function updateIntel() {
+    setBusy(true)
+    setMessage(null)
+    try {
+      const findings = await getAllFindings()
+      if (findings.length === 0) {
+        setMessage({ ok: true, text: 'Nothing to enrich — import a scan or load demo data first.' })
+        return
+      }
+      const res = await enrichFindings(findings)
+      const msg = `Threat intel updated: ${res.kevTotal} findings flagged in CISA KEV, ${res.epssUpdated} EPSS scores fetched.${res.epssError ? ' ' + res.epssError : ''}`
+      setMessage({ ok: !res.epssError, text: msg })
+      await onImported()
+    } catch (err) {
+      setMessage({ ok: false, text: `Threat intel update failed: ${err instanceof Error ? err.message : String(err)}` })
     } finally {
       setBusy(false)
     }
@@ -88,8 +119,13 @@ export default function Upload({ onImported }: { onImported: () => Promise<void>
       />
       <div className="controls" style={{ marginTop: 16 }}>
         <button className="btn primary" onClick={loadDemo} disabled={busy}>Load demo data</button>
+        <button className="btn" onClick={updateIntel} disabled={busy}>Update threat intel (KEV / EPSS)</button>
         <button className="btn danger" onClick={handleClearAll} disabled={busy}>Clear all data</button>
       </div>
+      <p className="muted mono-small">
+        Threat intel: CISA KEV ships as a bundled snapshot (updated weekly via CI); FIRST EPSS scores are
+        fetched live per-CVE and cached locally.
+      </p>
       {message && (
         <p style={{ color: message.ok ? 'var(--accent)' : 'var(--critical)' }}>{message.text}</p>
       )}
