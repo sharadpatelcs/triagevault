@@ -40,7 +40,7 @@ export default function App() {
     <div className="container">
       <header className="app-header">
         <div>
-          <div className="app-title">Vuln<span>Track</span></div>
+          <div className="app-title">Triage<span>Vault</span></div>
           <div className="app-subtitle">client-side vulnerability management · no server · data stays in your browser</div>
         </div>
         <span className="muted" style={{ fontSize: 12 }}>v1.0 · runs 100% offline</span>
@@ -63,9 +63,9 @@ export default function App() {
           {tab === 'import' && <Upload onImported={refresh} />}
           {tab === 'about' && (
             <div className="card">
-              <h2>About VulnTrack</h2>
+              <h2>About TriageVault</h2>
               <p>
-                VulnTrack is a zero-backend vulnerability management dashboard. Import Nmap XML or Trivy
+                TriageVault is a zero-backend vulnerability management dashboard. Import Nmap XML or Trivy
                 JSON, triage findings through a remediation lifecycle, and export CSV reports — all
                 client-side, persisted to IndexedDB.
               </p>

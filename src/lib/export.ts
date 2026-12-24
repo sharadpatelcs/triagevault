@@ -20,7 +20,7 @@ export function downloadCsv(findings: Finding[]): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `vulntrack-report-${new Date().toISOString().slice(0, 10)}.csv`
+  a.download = `triagevault-report-${new Date().toISOString().slice(0, 10)}.csv`
   a.click()
   URL.revokeObjectURL(url)
 }

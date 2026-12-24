@@ -1,6 +1,6 @@
 import type { Finding, Scan, ParsedFinding } from './types'
 
-const DB_NAME = 'vulntrack'
+const DB_NAME = 'triagevault'
 const DB_VERSION = 1
 let dbPromise: Promise<IDBDatabase> | null = null
 

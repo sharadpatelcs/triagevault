@@ -1,12 +1,12 @@
-# VulnTrack
+# TriageVault
 
 **Client-side vulnerability management dashboard** — import Nmap and Trivy scan
 results, triage findings through a remediation lifecycle, and export reports.
 Everything runs in your browser: no server, no database, no data leaves your machine.
 
-[![Deploy to GitHub Pages](https://github.com/sharadpatelcs/vulntrack/actions/workflows/deploy.yml/badge.svg)](https://github.com/sharadpatelcs/vulntrack/actions/workflows/deploy.yml)
+[![Deploy to GitHub Pages](https://github.com/sharadpatelcs/triagevault/actions/workflows/deploy.yml/badge.svg)](https://github.com/sharadpatelcs/triagevault/actions/workflows/deploy.yml)
 
-**Live demo:** https://sharadpatelcs.github.io/vulntrack/
+**Live demo:** https://sharadpatelcs.github.io/triagevault/
 
 ## Features
 
@@ -26,7 +26,7 @@ Everything runs in your browser: no server, no database, no data leaves your mac
 
 ## Why client-side?
 
-Vulnerability data is sensitive. VulnTrack's zero-backend design means scan results
+Vulnerability data is sensitive. TriageVault's zero-backend design means scan results
 never leave the browser — a deliberate architecture choice for a tool analysts can
 use on real data without provisioning anything. Scan files are parsed with the
 DOMParser / `JSON.parse`, stored locally, and exported on demand.
@@ -43,7 +43,7 @@ DOMParser / `JSON.parse`, stored locally, and exported on demand.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/vulntrack/
+npm run dev        # http://localhost:5173/triagevault/
 npm run build      # production build in dist/
 ```
 

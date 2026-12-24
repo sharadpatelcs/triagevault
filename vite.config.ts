@@ -3,6 +3,6 @@ import react from '@vitejs/plugin-react'
 
 // base matches the GitHub Pages project URL (repo name)
 export default defineConfig({
-  base: '/vulntrack/',
+  base: '/triagevault/',
   plugins: [react()],
 })
