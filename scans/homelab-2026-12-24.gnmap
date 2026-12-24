@@ -1,0 +1,14 @@
+# Nmap 7.95 scan initiated Thu Dec 24 18:06:52 2026 as: nmap -sV -T4 -oA homelab-2026-12-24 192.168.1.0/24
+Host: 192.168.1.1 ()	Status: Up
+Host: 192.168.1.1 ()	Ports: 53/open/tcp//domain//dnsmasq 2.92test21 (pi-hole)/, 80/open/tcp//http//BusyBox http 1.19.4/, 443/open/tcp//ssl|tcpwrapped///, 1900/open/tcp//upnp//MiniUPnP 2.2.2 (TP-LINK router; UPnP 1.1)/	Ignored State: closed (996)
+Host: 192.168.1.34 ()	Status: Up
+Host: 192.168.1.34 ()	Ports: 49152/open/tcp//tcpwrapped///, 62078/open/tcp//tcpwrapped///	Ignored State: closed (998)
+Host: 192.168.1.38 ()	Status: Up
+Host: 192.168.1.38 ()	Ports: 49152/open/tcp//tcpwrapped///, 62078/open/tcp//iphone-sync?///	Ignored State: closed (998)
+Host: 192.168.1.43 ()	Status: Up
+Host: 192.168.1.43 ()	Ports: 5000/open/tcp//rtsp///, 7000/open/tcp//rtsp///	Ignored State: closed (998)
+Host: 192.168.1.234 ()	Status: Up
+Host: 192.168.1.234 ()	Ports: 	Ignored State: closed (1000)
+Host: 192.168.1.7 ()	Status: Up
+Host: 192.168.1.7 ()	Ports: 22/open/tcp//ssh//OpenSSH 10.0p2 Debian 7+deb13u4 (protocol 2.0)/, 53/filtered/tcp//domain///, 80/filtered/tcp//http///, 81/filtered/tcp//hosts2-ns///, 111/open/tcp//rpcbind//2-4 (RPC #100000)/, 139/open/tcp//netbios-ssn//Samba smbd 4/, 443/filtered/tcp//https///, 445/open/tcp//netbios-ssn//Samba smbd 4/, 2049/open/tcp//nfs_acl//3 (RPC #100227)/, 5357/open/tcp//http//BaseHTTPServer 0.6 (Python 3.13.5)/, 5678/filtered/tcp//rrac///, 8000/filtered/tcp//http-alt///, 8080/filtered/tcp//http-proxy///	Ignored State: closed (987)
+# Nmap done at Thu Dec 24 18:09:13 2026 -- 256 IP addresses (6 hosts up) scanned in 140.75 seconds

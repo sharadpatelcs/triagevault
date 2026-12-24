@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { detectAndParse } from '../lib/parser'
-import { importScan, clearAll } from '../lib/db'
+import { importScan, clearAll as clearAllDb } from '../lib/db'
 import { demoFindings } from '../lib/demo'
-import type { Scan } from '../lib/types'
 
 export default function Upload({ onImported }: { onImported: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
@@ -42,11 +41,17 @@ export default function Upload({ onImported }: { onImported: () => Promise<void>
     }
   }
 
-  async function clearAll() {
+  async function handleClearAll() {
     if (!confirm('Delete all findings and scan history from this browser?')) return
-    await clearAll()
-    setMessage({ ok: true, text: 'All local data cleared.' })
-    await onImported()
+    setBusy(true)
+    setMessage(null)
+    try {
+      await clearAllDb()
+      setMessage({ ok: true, text: 'All local data cleared.' })
+      await onImported()
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -83,10 +88,7 @@ export default function Upload({ onImported }: { onImported: () => Promise<void>
       />
       <div className="controls" style={{ marginTop: 16 }}>
         <button className="btn primary" onClick={loadDemo} disabled={busy}>Load demo data</button>
-        <button className="btn danger" onClick={clearAll} disabled={busy}>Clear all data</button>
-        <a href="https://github.com/sharadpatelcs/vulntrack/tree/main/samples" target="_blank" rel="noreferrer" className="muted" style={{ alignSelf: 'center', fontSize: 12 }}>
-          sample scan files →
-        </a>
+        <button className="btn danger" onClick={handleClearAll} disabled={busy}>Clear all data</button>
       </div>
       {message && (
         <p style={{ color: message.ok ? 'var(--accent)' : 'var(--critical)' }}>{message.text}</p>

@@ -43,9 +43,7 @@ export default function App() {
           <div className="app-title">Vuln<span>Track</span></div>
           <div className="app-subtitle">client-side vulnerability management · no server · data stays in your browser</div>
         </div>
-        <a href="https://github.com/sharadpatelcs/vulntrack" target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
-          source on GitHub →
-        </a>
+        <span className="muted" style={{ fontSize: 12 }}>v1.0 · runs 100% offline</span>
       </header>
 
       <nav className="tabs">
@@ -82,8 +80,7 @@ export default function App() {
                 Celery workers, SLA aging, webhook fan-out, Wazuh SIEM integration.
               </p>
               <p>
-                Built by <a href="https://sharadpatelcs.com" target="_blank" rel="noreferrer">Sharad Patel</a> ·{' '}
-                <a href="https://github.com/sharadpatelcs/vulntrack" target="_blank" rel="noreferrer">GitHub</a> · MIT licensed
+                Built by <a href="https://sharadpatelcs.com" target="_blank" rel="noreferrer">Sharad Patel</a> · MIT licensed
               </p>
             </div>
           )}

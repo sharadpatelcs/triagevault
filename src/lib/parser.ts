@@ -67,7 +67,7 @@ export function parseNmapXml(text: string): { findings: ParsedFinding[]; assets:
           service,
           title: `NSE script result (${id}) on ${port}/${protocol}`,
           description: output.slice(0, 500),
-          severity: id.startsWith('vuln') || id === 'vulners' ? 'medium' : 'info',
+          severity: id.includes('vuln') ? 'medium' : 'info',
         })
       }
     }
