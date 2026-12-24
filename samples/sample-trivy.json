@@ -1,0 +1,29 @@
+{
+  "Results": [
+    {
+      "Target": "nginx:1.18.0",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2021-23017",
+          "PkgName": "nginx",
+          "InstalledVersion": "1.18.0",
+          "FixedVersion": "1.21.0",
+          "Title": "nginx resolver off-by-one heap overwrite",
+          "Description": "A specially crafted DNS response can cause a one-byte memory overwrite in the nginx resolver, potentially leading to code execution or denial of service.",
+          "Severity": "HIGH",
+          "CVSS": { "nvd": { "V3Score": 7.7 } }
+        },
+        {
+          "VulnerabilityID": "CVE-2022-32213",
+          "PkgName": "openssl",
+          "InstalledVersion": "1.1.1k",
+          "FixedVersion": "1.1.1n",
+          "Title": "HTTP request smuggling vulnerability",
+          "Description": "Node.js ReDoS via crafted headers. Fixed in later releases.",
+          "Severity": "MEDIUM",
+          "CVSS": { "nvd": { "V3Score": 6.5 } }
+        }
+      ]
+    }
+  ]
+}
